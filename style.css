@@ -1,0 +1,101 @@
+/* Custom Native Styling & Micro-interactions */
+
+.shadow-soft {
+  box-shadow: 0 10px 30px -10px rgba(44, 51, 46, 0.06);
+}
+
+/* Input Styling */
+.form-input {
+  width: 100%;
+  padding: 0.75rem 1rem 0.75rem 2.6rem;
+  border-radius: 1rem;
+  border: 1.5px solid #e7e0d6;
+  background-color: #faf8f5;
+  color: #2c332e;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.form-input::placeholder {
+  color: #9ca69f;
+  font-weight: 400;
+}
+
+.form-input:focus {
+  outline: none;
+  background-color: #ffffff;
+  border-color: #5a8268;
+  box-shadow: 0 0 0 4px rgba(90, 130, 104, 0.12);
+}
+
+.input-icon {
+  position: absolute;
+  left: 0.95rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #636e66;
+  pointer-events: none;
+}
+
+/* Custom Range Slider (Sage Green) */
+.range-sage {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  background: #e7e0d6;
+  border-radius: 999px;
+  outline: none;
+}
+
+.range-sage::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #5a8268;
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.range-sage::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+.range-sage::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #5a8268;
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+}
+
+/* Watchlist Card Hover Effect */
+.watchlist-card {
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.watchlist-card:hover {
+  transform: translateY(-2px);
+  border-color: #5a8268;
+  box-shadow: 0 12px 24px -10px rgba(44, 51, 46, 0.09);
+}
+
+/* Subtle Floating Animation for Dev Icon */
+@keyframes bounceSlow {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-bounce-slow {
+  animation: bounceSlow 2.6s ease-in-out infinite;
+}

@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CekWajar — Kalkulator Nilai Wajar Saham</title>
+
+  <!-- Google Fonts: Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Animate On Scroll (AOS) -->
+  <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Poppins', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              50: '#FAF8F5',
+              100: '#F3EFEA',
+              200: '#E7E0D6',
+            },
+            sage: {
+              50: '#F2F6F3',
+              100: '#E1ECE4',
+              500: '#5A8268',
+              600: '#466953',
+              700: '#355140',
+            },
+            terracotta: {
+              100: '#FBECE8',
+              500: '#D46A4E',
+              600: '#B8543A',
+            },
+            amberwarm: {
+              100: '#FDF3E1',
+              600: '#B7791F',
+            },
+            charcoal: '#2C332E',
+            muted: '#636E66',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Custom CSS Native -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-cream-50 text-charcoal antialiased selection:bg-sage-100 selection:text-sage-700">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-30 bg-cream-50/90 backdrop-blur-md border-b border-cream-200">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-sage-500 text-white flex items-center justify-center shadow-sm">
+          <i class="fa-solid fa-seedling text-base"></i>
+        </div>
+        <span class="font-bold text-lg tracking-tight text-charcoal">Cek<span class="text-sage-600">Wajar</span></span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="#watchlist-section" class="text-sm font-medium text-muted hover:text-sage-600 transition-colors flex items-center gap-1.5">
+          <i class="fa-solid fa-bookmark text-xs"></i>
+          <span>Riwayat</span>
+          <span id="nav-history-count" class="hidden text-[11px] font-bold px-1.5 py-0.2 rounded-full bg-sage-100 text-sage-700">0</span>
+        </a>
+        <a href="#panduan" class="text-sm font-medium text-muted hover:text-sage-600 transition-colors flex items-center gap-1.5">
+          <i class="fa-regular fa-circle-question"></i>
+          <span class="hidden sm:inline">Cara Pakai</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <!-- Hero Section -->
+    <section class="text-center max-w-2xl mx-auto mb-8 sm:mb-10" data-aos="fade-up">
+      <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sage-100 text-sage-700 text-xs font-medium mb-4">
+        <i class="fa-solid fa-sparkles"></i> Ramah Pemula • Tanpa Rumus Ribet
+      </span>
+      <h1 class="text-2xl sm:text-4xl font-bold text-charcoal leading-tight mb-3">
+        Cek Harga Wajar Saham dalam Hitungan Detik
+      </h1>
+      <p class="text-sm sm:text-base text-muted leading-relaxed">
+        Pilih metode valuasi yang paling pas, masukkan angka dasar dari laporan keuangan, lalu lihat langsung apakah saham incaranmu sedang diskon atau kemahalan.
+      </p>
+    </section>
+
+    <!-- Method Switcher Tabs -->
+    <section class="mb-8" data-aos="fade-up" data-aos-delay="100">
+      <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3" role="tablist" aria-label="Pilih Metode Valuasi">
+        <button
+          type="button"
+          data-method="graham"
+          class="method-tab active px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 border transition-all cursor-pointer bg-sage-500 text-white border-sage-500 shadow-sm"
+        >
+          <i class="fa-solid fa-scale-balanced"></i>
+          <span>Graham Number</span>
+        </button>
+
+        <button
+          type="button"
+          data-method="relative"
+          class="method-tab px-4 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2 border transition-all cursor-pointer bg-white text-muted border-cream-200 hover:border-sage-500 hover:text-charcoal"
+        >
+          <i class="fa-solid fa-chart-line"></i>
+          <span>PER / PBV Band</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-sage-100 text-sage-700 font-semibold">Baru</span>
+        </button>
+
+        <button
+          type="button"
+          data-method="dcf"
+          class="method-tab px-4 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2 border transition-all cursor-pointer bg-white text-muted border-cream-200 hover:border-sage-500 hover:text-charcoal"
+        >
+          <i class="fa-solid fa-coins"></i>
+          <span>DCF Valuation</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-cream-100 text-muted font-semibold">Segera</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- PANEL 1: GRAHAM NUMBER -->
+    <section id="panel-graham" class="method-panel grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start" data-aos="fade-up" data-aos-delay="150">
+      <!-- Form Input Card -->
+      <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-soft">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-charcoal flex items-center gap-2">
+              <i class="fa-solid fa-calculator text-sage-500"></i>
+              <span>Graham Number</span>
+            </h2>
+            <p class="text-xs text-muted mt-0.5">Cocok untuk saham mapan dengan laba & ekuitas stabil</p>
+          </div>
+          <button
+            type="button"
+            id="btn-sample-graham"
+            class="text-xs font-medium px-3 py-1.5 rounded-lg bg-cream-100 text-charcoal hover:bg-sage-100 hover:text-sage-700 transition-colors flex items-center gap-1.5 cursor-pointer"
+          >
+            <i class="fa-solid fa-wand-magic-sparkles text-sage-600"></i>
+            <span>Coba Data Contoh</span>
+          </button>
+        </div>
+
+        <form id="graham-form" class="space-y-5" novalidate>
+          <div>
+            <label for="graham-ticker" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+              Kode Saham <span class="font-normal lowercase">(opsional)</span>
+            </label>
+            <div class="relative">
+              <span class="input-icon"><i class="fa-solid fa-tag"></i></span>
+              <input type="text" id="graham-ticker" maxlength="6" placeholder="Contoh: ASII, INDF, UNTR" class="form-input uppercase" />
+            </div>
+          </div>
+
+          <div>
+            <label for="graham-price" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+              Harga Saham Sekarang (Rp) <span class="text-terracotta-500">*</span>
+            </label>
+            <div class="relative">
+              <span class="input-icon font-semibold text-xs">Rp</span>
+              <input type="text" inputmode="numeric" id="graham-price" placeholder="Contoh: 4.850" class="form-input" required />
+            </div>
+            <p class="text-[11px] text-muted mt-1">Harga per lembar saham di aplikasi sekuritas saat ini.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="graham-eps" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+                EPS (Laba per Saham) <span class="text-terracotta-500">*</span>
+              </label>
+              <div class="relative">
+                <span class="input-icon"><i class="fa-solid fa-sack-dollar"></i></span>
+                <input type="text" inputmode="decimal" id="graham-eps" placeholder="Contoh: 815" class="form-input" required />
+              </div>
+              <p class="text-[11px] text-muted mt-1">Gunakan EPS tahunan (Annualized / TTM).</p>
+            </div>
+
+            <div>
+              <label for="graham-bvps" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+                BVPS (Nilai Buku per Saham) <span class="text-terracotta-500">*</span>
+              </label>
+              <div class="relative">
+                <span class="input-icon"><i class="fa-solid fa-book-open"></i></span>
+                <input type="text" inputmode="decimal" id="graham-bvps" placeholder="Contoh: 5.120" class="form-input" required />
+              </div>
+              <p class="text-[11px] text-muted mt-1">Ekuitas dibagi total lembar saham beredar.</p>
+            </div>
+          </div>
+
+          <div class="bg-cream-50 p-4 rounded-2xl border border-cream-200">
+            <div class="flex items-center justify-between mb-2">
+              <label for="graham-mos" class="text-xs font-semibold text-charcoal flex items-center gap-1.5">
+                <i class="fa-solid fa-shield-halved text-sage-600"></i>
+                <span>Margin of Safety (Diskon Aman)</span>
+              </label>
+              <span id="graham-mos-value" class="text-sm font-bold text-sage-600 bg-sage-100 px-2.5 py-0.5 rounded-lg">25%</span>
+            </div>
+            <input type="range" id="graham-mos" min="0" max="50" step="5" value="25" class="range-sage w-full cursor-pointer" />
+            <div class="flex justify-between text-[10px] text-muted mt-1">
+              <span>0% (Tanpa diskon)</span>
+              <span>25% (Ideal)</span>
+              <span>50% (Sangat konservatif)</span>
+            </div>
+          </div>
+
+          <div id="graham-error" class="hidden p-3.5 rounded-2xl bg-terracotta-100 text-terracotta-600 text-xs font-medium flex items-start gap-2.5">
+            <i class="fa-solid fa-circle-exclamation mt-0.5 text-sm"></i>
+            <span id="graham-error-text"></span>
+          </div>
+
+          <div class="flex items-center gap-3 pt-1">
+            <button type="submit" class="flex-1 bg-sage-500 hover:bg-sage-600 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-2xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-bolt"></i>
+              <span>Hitung Nilai Wajar</span>
+            </button>
+            <button type="button" id="btn-reset-graham" title="Reset Form" class="px-4 py-3.5 rounded-2xl border border-cream-200 text-muted hover:text-charcoal hover:bg-cream-100 transition-colors cursor-pointer">
+              <i class="fa-solid fa-rotate-left"></i>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Result Card Graham -->
+      <div class="lg:col-span-5 space-y-5">
+        <div id="graham-placeholder" class="bg-white rounded-3xl p-8 border border-cream-200 shadow-soft text-center">
+          <div class="w-16 h-16 rounded-2xl bg-sage-50 text-sage-500 flex items-center justify-center mx-auto mb-4 text-2xl">
+            <i class="fa-solid fa-magnifying-glass-chart"></i>
+          </div>
+          <h3 class="font-bold text-base text-charcoal mb-1.5">Hasil Graham Number Muncul di Sini</h3>
+          <p class="text-xs text-muted leading-relaxed">
+            Isi kolom di samping atau klik <strong>"Coba Data Contoh"</strong> untuk simulasi instan.
+          </p>
+        </div>
+
+        <div id="graham-result" class="hidden bg-white rounded-3xl p-6 sm:p-7 border border-cream-200 shadow-soft space-y-5 transition-all">
+          <div class="flex items-center justify-between border-b border-cream-100 pb-4">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-muted">Graham Number</span>
+              <h3 id="graham-res-ticker" class="text-lg font-bold text-charcoal">SAHAM</h3>
+            </div>
+            <span id="graham-res-badge" class="px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5"></span>
+          </div>
+
+          <div class="bg-cream-50 rounded-2xl p-4 border border-cream-200">
+            <p class="text-xs text-muted mb-1">Harga Wajar Intrinsik</p>
+            <div class="flex items-baseline justify-between gap-2">
+              <span id="graham-res-fair" class="text-2xl sm:text-3xl font-bold text-charcoal">Rp 0</span>
+              <span id="graham-res-diff" class="text-xs font-semibold">0%</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 rounded-2xl bg-cream-50 border border-cream-200">
+              <span class="text-muted block mb-1">Harga Pasar</span>
+              <strong id="graham-res-market" class="text-sm font-bold text-charcoal">Rp 0</strong>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-sage-50 border border-sage-100">
+              <span class="text-sage-700 block mb-1">Harga Beli Aman (MoS)</span>
+              <strong id="graham-res-mos" class="text-sm font-bold text-sage-700">Rp 0</strong>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-[11px] text-muted mb-1.5">
+              <span>Posisi Harga Saat Ini vs Harga Wajar</span>
+              <span id="graham-res-ratio" class="font-semibold text-charcoal">100%</span>
+            </div>
+            <div class="w-full h-3 bg-cream-100 rounded-full overflow-hidden">
+              <div id="graham-res-bar" class="h-full rounded-full transition-all duration-500 bg-sage-500" style="width: 50%"></div>
+            </div>
+          </div>
+
+          <div id="graham-res-exp" class="p-4 rounded-2xl bg-cream-50 text-xs text-charcoal leading-relaxed border border-cream-200"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: PER / PBV BAND -->
+    <section id="panel-relative" class="method-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+      <!-- Form Input Card -->
+      <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-soft">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-charcoal flex items-center gap-2">
+              <i class="fa-solid fa-chart-line text-sage-500"></i>
+              <span>PER / PBV Band</span>
+            </h2>
+            <p class="text-xs text-muted mt-0.5">Bandingkan harga saham dengan rata-rata valuasi historisnya (3–5 tahun)</p>
+          </div>
+          <button
+            type="button"
+            id="btn-sample-relative"
+            class="text-xs font-medium px-3 py-1.5 rounded-lg bg-cream-100 text-charcoal hover:bg-sage-100 hover:text-sage-700 transition-colors flex items-center gap-1.5 cursor-pointer"
+          >
+            <i class="fa-solid fa-wand-magic-sparkles text-sage-600"></i>
+            <span>Coba Data Contoh</span>
+          </button>
+        </div>
+
+        <!-- Sub-Mode Toggle: PER vs PBV -->
+        <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-cream-100 border border-cream-200 mb-6" role="group" aria-label="Pilih Jenis Rasio">
+          <button
+            type="button"
+            data-rel-mode="per"
+            class="rel-mode-btn active py-2 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer bg-white text-charcoal shadow-sm flex items-center justify-center gap-1.5"
+          >
+            <i class="fa-solid fa-sack-dollar text-sage-600"></i>
+            <span>PER Band (Laba)</span>
+          </button>
+          <button
+            type="button"
+            data-rel-mode="pbv"
+            class="rel-mode-btn py-2 px-3 rounded-xl text-xs font-medium transition-all cursor-pointer text-muted hover:text-charcoal flex items-center justify-center gap-1.5"
+          >
+            <i class="fa-solid fa-building-columns text-sage-600"></i>
+            <span>PBV Band (Bank / Aset)</span>
+          </button>
+        </div>
+
+        <form id="relative-form" class="space-y-5" novalidate>
+          <div>
+            <label for="rel-ticker" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+              Kode Saham <span class="font-normal lowercase">(opsional)</span>
+            </label>
+            <div class="relative">
+              <span class="input-icon"><i class="fa-solid fa-tag"></i></span>
+              <input type="text" id="rel-ticker" maxlength="6" placeholder="Contoh: BBCA, BBRI, ICBP" class="form-input uppercase" />
+            </div>
+          </div>
+
+          <div>
+            <label for="rel-price" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+              Harga Saham Sekarang (Rp) <span class="text-terracotta-500">*</span>
+            </label>
+            <div class="relative">
+              <span class="input-icon font-semibold text-xs">Rp</span>
+              <input type="text" inputmode="numeric" id="rel-price" placeholder="Contoh: 8.950" class="form-input" required />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="rel-fundamental" id="rel-fundamental-label" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+                EPS (Laba per Saham) <span class="text-terracotta-500">*</span>
+              </label>
+              <div class="relative">
+                <span class="input-icon"><i id="rel-fundamental-icon" class="fa-solid fa-sack-dollar"></i></span>
+                <input type="text" inputmode="decimal" id="rel-fundamental" placeholder="Contoh: 445" class="form-input" required />
+              </div>
+              <p id="rel-fundamental-hint" class="text-[11px] text-muted mt-1">Gunakan EPS tahunan (Annualized / TTM).</p>
+            </div>
+
+            <div>
+              <label for="rel-mean-ratio" id="rel-ratio-label" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+                Rata-rata PER Historis (x) <span class="text-terracotta-500">*</span>
+              </label>
+              <div class="relative">
+                <span class="input-icon font-semibold text-xs">x</span>
+                <input type="text" inputmode="decimal" id="rel-mean-ratio" placeholder="Contoh: 22,5" class="form-input" required />
+              </div>
+              <p id="rel-ratio-hint" class="text-[11px] text-muted mt-1">Cek garis Mean PE Band 3–5 tahun di aplikasi.</p>
+            </div>
+          </div>
+
+          <!-- Margin of Safety Slider -->
+          <div class="bg-cream-50 p-4 rounded-2xl border border-cream-200">
+            <div class="flex items-center justify-between mb-2">
+              <label for="rel-mos" class="text-xs font-semibold text-charcoal flex items-center gap-1.5">
+                <i class="fa-solid fa-shield-halved text-sage-600"></i>
+                <span>Margin of Safety (Diskon Aman)</span>
+              </label>
+              <span id="rel-mos-value" class="text-sm font-bold text-sage-600 bg-sage-100 px-2.5 py-0.5 rounded-lg">20%</span>
+            </div>
+            <input type="range" id="rel-mos" min="0" max="50" step="5" value="20" class="range-sage w-full cursor-pointer" />
+            <div class="flex justify-between text-[10px] text-muted mt-1">
+              <span>0% (Tanpa diskon)</span>
+              <span>20% (Ideal)</span>
+              <span>50% (Sangat konservatif)</span>
+            </div>
+          </div>
+
+          <div id="rel-error" class="hidden p-3.5 rounded-2xl bg-terracotta-100 text-terracotta-600 text-xs font-medium flex items-start gap-2.5">
+            <i class="fa-solid fa-circle-exclamation mt-0.5 text-sm"></i>
+            <span id="rel-error-text"></span>
+          </div>
+
+          <div class="flex items-center gap-3 pt-1">
+            <button type="submit" class="flex-1 bg-sage-500 hover:bg-sage-600 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-2xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-bolt"></i>
+              <span>Hitung Nilai Wajar</span>
+            </button>
+            <button type="button" id="btn-reset-relative" title="Reset Form" class="px-4 py-3.5 rounded-2xl border border-cream-200 text-muted hover:text-charcoal hover:bg-cream-100 transition-colors cursor-pointer">
+              <i class="fa-solid fa-rotate-left"></i>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Result Card Relative Valuation -->
+      <div class="lg:col-span-5 space-y-5">
+        <div id="rel-placeholder" class="bg-white rounded-3xl p-8 border border-cream-200 shadow-soft text-center">
+          <div class="w-16 h-16 rounded-2xl bg-sage-50 text-sage-500 flex items-center justify-center mx-auto mb-4 text-2xl">
+            <i class="fa-solid fa-chart-area"></i>
+          </div>
+          <h3 class="font-bold text-base text-charcoal mb-1.5">Hasil PER / PBV Band Muncul di Sini</h3>
+          <p class="text-xs text-muted leading-relaxed">
+            Pilih rasio <strong>PER</strong> (cocok untuk perusahaan ritel/konsumer) atau <strong>PBV</strong> (cocok untuk perbankan), lalu isi datanya.
+          </p>
+        </div>
+
+        <div id="rel-result" class="hidden bg-white rounded-3xl p-6 sm:p-7 border border-cream-200 shadow-soft space-y-5 transition-all">
+          <div class="flex items-center justify-between border-b border-cream-100 pb-4">
+            <div>
+              <span id="rel-res-method-tag" class="text-[11px] font-semibold uppercase tracking-wider text-muted">PER Band Valuation</span>
+              <h3 id="rel-res-ticker" class="text-lg font-bold text-charcoal">SAHAM</h3>
+            </div>
+            <span id="rel-res-badge" class="px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5"></span>
+          </div>
+
+          <div class="bg-cream-50 rounded-2xl p-4 border border-cream-200">
+            <p class="text-xs text-muted mb-1">Harga Wajar (Berdasarkan Mean Historis)</p>
+            <div class="flex items-baseline justify-between gap-2">
+              <span id="rel-res-fair" class="text-2xl sm:text-3xl font-bold text-charcoal">Rp 0</span>
+              <span id="rel-res-diff" class="text-xs font-semibold">0%</span>
+            </div>
+          </div>
+
+          <!-- Perbandingan Rasio Saat Ini vs Rata-rata -->
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 rounded-2xl bg-cream-50 border border-cream-200">
+              <span id="rel-current-ratio-title" class="text-muted block mb-1">PER Sekarang</span>
+              <strong id="rel-res-current-ratio" class="text-sm font-bold text-charcoal">0x</strong>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-sage-50 border border-sage-100">
+              <span class="text-sage-700 block mb-1">Harga Beli Aman (MoS)</span>
+              <strong id="rel-res-mos" class="text-sm font-bold text-sage-700">Rp 0</strong>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-[11px] text-muted mb-1.5">
+              <span>Posisi Harga Saat Ini vs Harga Wajar</span>
+              <span id="rel-res-ratio" class="font-semibold text-charcoal">100%</span>
+            </div>
+            <div class="w-full h-3 bg-cream-100 rounded-full overflow-hidden">
+              <div id="rel-res-bar" class="h-full rounded-full transition-all duration-500 bg-sage-500" style="width: 50%"></div>
+            </div>
+          </div>
+
+          <div id="rel-res-exp" class="p-4 rounded-2xl bg-cream-50 text-xs text-charcoal leading-relaxed border border-cream-200"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 3: DCF UNDER DEVELOPMENT PLACEHOLDER -->
+    <section id="panel-dcf" class="method-panel hidden">
+      <div class="max-w-xl mx-auto bg-white rounded-3xl p-8 sm:p-12 border border-cream-200 shadow-soft text-center">
+        <div class="w-20 h-20 rounded-3xl bg-amberwarm-100 text-amberwarm-600 flex items-center justify-center mx-auto mb-5 text-3xl animate-bounce-slow">
+          <i class="fa-solid fa-laptop-code"></i>
+        </div>
+        <span class="inline-block px-3 py-1 rounded-full bg-cream-100 text-muted text-xs font-semibold mb-3">
+          Metode Discounted Cash Flow (DCF)
+        </span>
+        <h2 class="text-xl sm:text-2xl font-bold text-charcoal mb-2">
+          "developer masih belajar, tunggu nantii yaa"
+        </h2>
+        <p class="text-sm text-muted leading-relaxed mb-6">
+          Fitur perhitungan DCF sedang disiapkan supaya proyeksi arus kasnya tetap simpel dan gampang dipahami pemula. Sementara itu, kamu bisa pakai metode <strong>Graham Number</strong> atau <strong>PER / PBV Band</strong> dulu ya!
+        </p>
+        <button
+          type="button"
+          id="btn-back-graham"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-semibold transition-colors cursor-pointer"
+        >
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Kembali ke Graham Number</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- RIWAYAT & WATCHLIST SAHAM (LOCALSTORAGE) -->
+    <section id="watchlist-section" class="mt-14 pt-10 border-t border-cream-200" data-aos="fade-up">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-charcoal flex items-center gap-2">
+            <i class="fa-solid fa-clock-rotate-left text-sage-600"></i>
+            <span>Riwayat & Watchlist Saham</span>
+          </h2>
+          <p class="text-xs text-muted mt-0.5">Otomatis tersimpan di perangkatmu. Klik kartu untuk memuat ulang angkanya.</p>
+        </div>
+        <button
+          type="button"
+          id="btn-clear-history"
+          class="hidden text-xs font-medium px-3.5 py-2 rounded-xl border border-terracotta-100 bg-terracotta-100/50 text-terracotta-600 hover:bg-terracotta-100 transition-colors flex items-center gap-1.5 cursor-pointer"
+        >
+          <i class="fa-regular fa-trash-can"></i>
+          <span>Hapus Semua</span>
+        </button>
+      </div>
+
+      <div id="watchlist-empty" class="bg-white rounded-3xl p-8 border border-dashed border-cream-200 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-cream-100 text-muted flex items-center justify-center mx-auto mb-3 text-lg">
+          <i class="fa-regular fa-folder-open"></i>
+        </div>
+        <p class="text-sm font-medium text-charcoal mb-1">Belum ada riwayat perhitungan</p>
+        <p class="text-xs text-muted">Setiap saham yang kamu hitung akan otomatis muncul di sini supaya gampang dibandingkan.</p>
+      </div>
+
+      <div id="watchlist-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- Panduan Singkat -->
+    <section id="panduan" class="mt-14 pt-10 border-t border-cream-200" data-aos="fade-up">
+      <div class="text-center max-w-xl mx-auto mb-8">
+        <h2 class="text-lg sm:text-xl font-bold text-charcoal mb-1.5">Kapan Pakai Graham Number vs PER/PBV Band?</h2>
+        <p class="text-xs sm:text-sm text-muted">Semua angkanya bisa kamu lihat langsung di tab <strong>Key Stats / Valuation</strong> aplikasi sekuritasmu.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+        <div class="bg-white p-5 rounded-2xl border border-cream-200">
+          <div class="w-9 h-9 rounded-xl bg-sage-100 text-sage-700 flex items-center justify-center font-bold text-sm mb-3">1</div>
+          <h3 class="font-semibold text-sm text-charcoal mb-1">Graham Number</h3>
+          <p class="text-xs text-muted leading-relaxed">Ideal untuk perusahaan manufaktur, ritel, atau komoditas yang labanya stabil dan punya aset fisik besar.</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-cream-200">
+          <div class="w-9 h-9 rounded-xl bg-sage-100 text-sage-700 flex items-center justify-center font-bold text-sm mb-3">2</div>
+          <h3 class="font-semibold text-sm text-charcoal mb-1">PBV Band (Saham Bank)</h3>
+          <p class="text-xs text-muted leading-relaxed">Sangat cocok untuk mengecek harga wajar saham perbankan (seperti BBCA, BBRI, BMRI) dibanding rata-rata PBV 5 tahunnya.</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-cream-200">
+          <div class="w-9 h-9 rounded-xl bg-sage-100 text-sage-700 flex items-center justify-center font-bold text-sm mb-3">3</div>
+          <h3 class="font-semibold text-sm text-charcoal mb-1">PER Band (Saham Bertumbuh)</h3>
+          <p class="text-xs text-muted leading-relaxed">Pas untuk saham konsumer/jasa yang biasanya dihargai pasar pada kelipatan laba (PER) tertentu secara konsisten.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-cream-200 mt-12 py-6 text-center text-xs text-muted">
+    <p>CekWajar • Alat bantu edukasi valuasi saham. Bukan ajakan membeli atau menjual saham tertentu.</p>
+  </footer>
+
+  <!-- AOS Script & Custom JS -->
+  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
